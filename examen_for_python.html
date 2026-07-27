@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Examen Interactivo: Bucle For en Python</title>
+    <!-- EmailJS SDK -->
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --card-bg: #1e293b;
+            --text-color: #f8fafc;
+            --accent-color: #3b82f6;
+            --accent-hover: #2563eb;
+            --danger-color: #ef4444;
+            --success-color: #22c55e;
+            --border-color: #334155;
+            --code-bg: #090d16;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 780px;
+            width: 100%;
+            background: var(--card-bg);
+            padding: 30px;
+            border-radius: 16px;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.5);
+            border: 1px solid var(--border-color);
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid var(--border-color);
+            padding-bottom: 15px;
+            margin-bottom: 20px;
+        }
+
+        .q-badge {
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: #94a3b8;
+            background: #0f172a;
+            padding: 6px 12px;
+            border-radius: 8px;
+        }
+
+        .timer-box {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: #fca5a5;
+            background: #450a0a;
+            padding: 6px 16px;
+            border-radius: 20px;
+            border: 1px solid #7f1d1d;
+        }
+
+        .code-block {
+            background-color: var(--code-bg);
+            color: #38bdf8;
+            padding: 18px;
+            border-radius: 10px;
+            font-family: 'Consolas', 'Fira Code', Monaco, monospace;
+            font-size: 1.05rem;
+            white-space: pre-wrap;
+            margin: 18px 0;
+            border: 1px solid #1e293b;
+            line-height: 1.5;
+        }
+
+        .options-container {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin: 20px 0;
+        }
+
+        .option-label {
+            display: flex;
+            align-items: center;
+            padding: 14px 18px;
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            cursor: pointer;
+            background: #0f172a;
+            transition: all 0.2s ease;
+        }
+
+        .option-label:hover {
+            border-color: var(--accent-color);
+            background: #1e293b;
+        }
+
+        .option-label input {
+            margin-right: 14px;
+            accent-color: var(--accent-color);
+            transform: scale(1.2);
+        }
+
+        input[type="text"], input[type="email"] {
+            width: 100%;
+            padding: 14px;
+            font-size: 1.1rem;
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            background: #0f172a;
+            color: #ffffff;
+            margin-top: 8px;
+            margin-bottom: 15px;
+            outline: none;
+        }
+
+        input[type="text"]:focus, input[type="email"]:focus {
+            border-color: var(--accent-color);
+        }
+
+        label {
+            font-weight: 600;
+            color: #cbd5e1;
+            font-size: 0.95rem;
+        }
+
+        button {
+            background-color: var(--accent-color);
+            color: white;
+            border: none;
+            padding: 14px;
+            font-size: 1.05rem;
+            font-weight: 700;
+            border-radius: 10px;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 10px;
+            transition: background 0.2s;
+        }
+
+        button:hover {
+            background-color: var(--accent-hover);
+        }
+
+        .progress-bar {
+            height: 8px;
+            background: var(--border-color);
+            border-radius: 4px;
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--accent-color);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .score-display {
+            font-size: 3.5rem;
+            font-weight: 800;
+            margin: 15px 0;
+            text-align: center;
+        }
+
+        .passed { color: var(--success-color); }
+        .failed { color: var(--danger-color); }
+
+        #status-email {
+            margin-top: 15px;
+            font-size: 0.95rem;
+            color: #94a3b8;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <!-- Pantalla 1: Registro del Estudiante -->
+    <div id="start-screen">
+        <h2 style="margin-top:0;">Examen de Programación: Bucle <code>for</code> en Python</h2>
+        <p style="color: #94a3b8;">Por favor, ingresa tus datos antes de comenzar la evaluación.</p>
+        <form id="student-form" onsubmit="iniciarExamen(event)">
+            <label for="nombre">Nombre completo:</label>
+            <input type="text" id="nombre" required placeholder="Ej. Juan Pérez">
+
+            <label for="email">Correo electrónico institucional / personal:</label>
+            <input type="email" id="email" required placeholder="Ej. estudiante@uaz.edu.mx">
+
+            <button type="submit">Comenzar Examen</button>
+        </form>
+    </div>
+
+    <!-- Pantalla 2: Examen -->
+    <div id="quiz-screen" style="display: none;">
+        <div class="progress-bar"><div class="progress-fill" id="progress"></div></div>
+        <div class="header">
+            <span class="q-badge" id="question-number">Pregunta 1 de 10</span>
+            <div class="timer-box">⏱️ <span id="timer">00</span>s</div>
+        </div>
+
+        <div id="question-container"></div>
+        <button id="next-btn" onclick="sigPregunta()">Enviar Respuesta</button>
+    </div>
+
+    <!-- Pantalla 3: Resultados -->
+    <div id="result-screen" style="display: none; text-align: center;">
+        <h2>Resultado del Examen</h2>
+        <p id="student-info" style="color: #94a3b8;"></p>
+        <div id="score" class="score-display">0%</div>
+        <p id="feedback" style="font-size: 1.1rem; line-height: 1.6;"></p>
+        <p id="status-email">📤 Enviando resultados por correo...</p>
+        
+        <!-- Contenedor del desglose de respuestas en pantalla -->
+        <div id="review-container"></div>
+    </div>
+</div>
+
+<script>
+// Configuración de EmailJS
+const EMAILJS_PUBLIC_KEY = "jbt12wjwnPPDqmwvH";
+const EMAILJS_SERVICE_ID = "service_rrj0lyk";
+const EMAILJS_TEMPLATE_ID = "template_fo6nyxq";
+CORREO_PROFESOR = "jmgomez@uaz.edu.mx";
+
+(function() {
+    emailjs.init(EMAILJS_PUBLIC_KEY);
+})();
+
+let estudiante = { nombre: "", email: "" };
+let respuestasUsuario = [];
+
+function shuffleArray(array) {
+    for (let i = array.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [array[i], array[j]] = [array[j], array[i]];
+    }
+    return array;
+}
+
+function generarPreguntasDinamicas() {
+    const banco = [
+        {
+            tipo: "texto",
+            pregunta: "¿Cuál es el valor final de la variable 'suma' al terminar la ejecución?",
+            codigo: "suma = 0\nfor i in range(2, 11, 3):\n    suma += i\nprint(suma)",
+            respuestaCorrecta: "18",
+            tiempo: 45
+        },
+        {
+            tipo: "texto",
+            pregunta: "¿Cuántas veces se ejecutará el cuerpo del siguiente bucle?",
+            codigo: "for x in range(15, 3, -2):\n    pass",
+            respuestaCorrecta: "6",
+            tiempo: 40
+        },
+        {
+            tipo: "multiple",
+            pregunta: "¿Cuál de las siguientes llamadas a range() genera EXACTAMENTE la secuencia: 10, 8, 6, 4, 2?",
+            codigo: null,
+            opciones: [
+                "range(10, 1, -2)",
+                "range(10, 2, -2)",
+                "range(10, 0, -2)",
+                "range(10, -2)"
+            ],
+            respuestaCorrecta: 0,
+            tiempo: 40
+        },
+        {
+            tipo: "texto",
+            pregunta: "¿Cuál es la salida de print(res) tras ejecutar el código?",
+            codigo: "res = 1\nfor i in range(1, 6):\n    if i == 3:\n        break\n    res *= i\nprint(res)",
+            respuestaCorrecta: "2",
+            tiempo: 40
+        },
+        {
+            tipo: "texto",
+            pregunta: "¿Cuál es el valor final impreso en la variable 'total'?",
+            codigo: "total = 0\nfor i in range(1, 7):\n    if i % 2 != 0:\n        continue\n    total += i\nprint(total)",
+            respuestaCorrecta: "12",
+            tiempo: 40
+        },
+        {
+            tipo: "texto",
+            pregunta: "¿Cuántas veces se imprimirá la palabra 'Hola' en la consola?",
+            codigo: "for i in range(3):\n    for j in range(4):\n        print('Hola')",
+            respuestaCorrecta: "12",
+            tiempo: 35
+        },
+        {
+            tipo: "multiple",
+            pregunta: "¿Qué imprime el bloque 'else' asociado al bucle 'for' en Python cuando se ejecuta este código?",
+            codigo: "for i in range(3):\n    if i == 5:\n        break\nelse:\n    print('Fin')",
+            opciones: [
+                "Imprime 'Fin' porque el bucle terminó sin ser interrumpido por un break",
+                "No imprime nada porque la condición i == 5 nunca se cumplió",
+                "Genera un error de sintaxis porque else no puede ir con un for",
+                "Imprime 'Fin' tres veces"
+            ],
+            respuestaCorrecta: 0,
+            tiempo: 45
+        },
+        {
+            tipo: "texto",
+            pregunta: "¿Cuál es el valor final impreso en la consola?",
+            codigo: "frutas = ['manzana', 'banana', 'cereza']\nfor idx, fruta in enumerate(frutas):\n    if fruta == 'banana':\n        resultado = idx\nprint(resultado)",
+            respuestaCorrecta: "1",
+            tiempo: 40
+        },
+        {
+            tipo: "texto",
+            pregunta: "¿Qué imprime exactamente print(texto) al final de este bucle sobre una cadena?",
+            codigo: "texto = ''\nfor letra in 'Python':\n    if letra in 'aeiou':\n        continue\n    texto += letra\nprint(texto)",
+            respuestaCorrecta: "Pythn",
+            tiempo: 45
+        },
+        {
+            tipo: "multiple",
+            pregunta: "Si en Python intentas modificar la variable de control 'i' dentro del bucle, ¿qué sucede en la siguiente iteración?",
+            codigo: "for i in range(3):\n    i = 10\n    print(i)",
+            opciones: [
+                "En la siguiente iteración, 'i' se sobreescribe con el siguiente valor asignado por range()",
+                "El bucle se vuelve infinito",
+                "El bucle salta a i = 11 inmediatamente",
+                "Lanza una excepción TypeError"
+            ],
+            respuestaCorrecta: 0,
+            tiempo: 45
+        }
+    ];
+
+    return shuffleArray(banco);
+}
+
+let preguntas = [];
+let indiceActual = 0;
+let puntos = 0;
+let tiempoRestante = 0;
+let temporizador = null;
+
+function iniciarExamen(e) {
+    e.preventDefault();
+    estudiante.nombre = document.getElementById("nombre").value.trim();
+    estudiante.email = document.getElementById("email").value.trim();
+
+    document.getElementById("start-screen").style.display = "none";
+    document.getElementById("quiz-screen").style.display = "block";
+
+    preguntas = generarPreguntasDinamicas();
+    indiceActual = 0;
+    puntos = 0;
+    respuestasUsuario = [];
+    cargarPregunta();
+}
+
+function cargarPregunta() {
+    clearInterval(temporizador);
+    const q = preguntas[indiceActual];
+    
+    document.getElementById("question-number").innerText = `Pregunta ${indiceActual + 1} de ${preguntas.length}`;
+    document.getElementById("progress").style.width = `${((indiceActual) / preguntas.length) * 100}%`;
+    
+    const container = document.getElementById("question-container");
+    let html = `<h3 style="margin-top:0; font-size: 1.15rem; line-height: 1.5;">${q.pregunta}</h3>`;
+    
+    if (q.codigo) {
+        html += `<div class="code-block">${escapeHTML(q.codigo)}</div>`;
+    }
+
+    if (q.tipo === "multiple") {
+        html += `<div class="options-container">`;
+        q.opciones.forEach((opc, index) => {
+            html += `
+                <label class="option-label">
+                    <input type="radio" name="opcion" value="${index}">
+                    <code>${escapeHTML(opc)}</code>
+                </label>`;
+        });
+        html += `</div>`;
+    } else {
+        html += `<input type="text" id="respuesta-texto" placeholder="Escribe tu respuesta exacta..." autocomplete="off" autofocus>`;
+    }
+
+    container.innerHTML = html;
+
+    tiempoRestante = q.tiempo;
+    document.getElementById("timer").innerText = tiempoRestante;
+    
+    temporizador = setInterval(() => {
+        tiempoRestante--;
+        document.getElementById("timer").innerText = tiempoRestante;
+        if (tiempoRestante <= 0) {
+            clearInterval(temporizador);
+            sigPregunta();
+        }
+    }, 1000);
+}
+
+function evaluarRespuesta() {
+    const q = preguntas[indiceActual];
+    let respuestaTextoUsuario = "";
+    let respuestaTextoCorrecta = "";
+    let esCorrecta = false;
+
+    if (q.tipo === "multiple") {
+        const seleccionada = document.querySelector('input[name="opcion"]:checked');
+        if (seleccionada) {
+            const idx = parseInt(seleccionada.value);
+            respuestaTextoUsuario = q.opciones[idx];
+            if (idx === q.respuestaCorrecta) {
+                puntos++;
+                esCorrecta = true;
+            }
+        } else {
+            respuestaTextoUsuario = "No respondida";
+        }
+        respuestaTextoCorrecta = q.opciones[q.respuestaCorrecta];
+    } else {
+        const input = document.getElementById("respuesta-texto");
+        respuestaTextoUsuario = input ? input.value.trim() : "";
+        if (respuestaTextoUsuario !== "" && respuestaTextoUsuario.toLowerCase() === String(q.respuestaCorrecta).toLowerCase()) {
+            puntos++;
+            esCorrecta = true;
+        } else if (respuestaTextoUsuario === "") {
+            respuestaTextoUsuario = "No respondida";
+        }
+        respuestaTextoCorrecta = String(q.respuestaCorrecta);
+    }
+
+    respuestasUsuario.push({
+        pregunta: q.pregunta,
+        codigo: q.codigo,
+        usuario: respuestaTextoUsuario,
+        correcta: respuestaTextoCorrecta,
+        esCorrecta: esCorrecta
+    });
+}
+
+function sigPregunta() {
+    evaluarRespuesta();
+    indiceActual++;
+    
+    if (indiceActual < preguntas.length) {
+        cargarPregunta();
+    } else {
+        finalizarExamen();
+    }
+}
+
+function finalizarExamen() {
+    clearInterval(temporizador);
+    document.getElementById("quiz-screen").style.display = "none";
+    document.getElementById("result-screen").style.display = "block";
+    
+    const porcentaje = Math.round((puntos / preguntas.length) * 100);
+    const scoreElem = document.getElementById("score");
+    const feedbackElem = document.getElementById("feedback");
+    const estado = porcentaje >= 70 ? "APROBADO" : "REPROBADO";
+
+    document.getElementById("student-info").innerText = `Estudiante: ${estudiante.nombre} (${estudiante.email})`;
+    scoreElem.innerText = `${porcentaje}%`;
+    
+    if (porcentaje >= 70) {
+        scoreElem.className = "score-display passed";
+        feedbackElem.innerText = `¡Felicidades! Has APROBADO el examen. (${puntos} aciertos de ${preguntas.length})`;
+    } else {
+        scoreElem.className = "score-display failed";
+        feedbackElem.innerText = `REPROBADO (Mínimo requerido: 70%). (${puntos} aciertos de ${preguntas.length})`;
+    }
+
+    let reviewHtml = '<h3 style="text-align: left; margin-top: 35px; border-bottom: 2px solid var(--border-color); padding-bottom: 10px;">📋 Desglose de respuestas:</h3>';
+    reviewHtml += '<div style="text-align: left; display: flex; flex-direction: column; gap: 15px; margin-top: 15px;">';
+    
+    let detallesTexto = "";
+
+    respuestasUsuario.forEach((r, idx) => {
+        const badgeClass = r.esCorrecta ? "passed" : "failed";
+        const badgeText = r.esCorrecta ? "Correcta ✅" : "Incorrecta ❌";
+        
+        reviewHtml += `
+            <div style="background: #0f172a; padding: 18px; border-radius: 12px; border: 1px solid var(--border-color);">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                    <strong style="color: #cbd5e1; font-size: 1rem;">Pregunta ${idx + 1}</strong>
+                    <span class="${badgeClass}" style="font-weight: bold; font-size: 0.95rem;">${badgeText}</span>
+                </div>
+                <p style="margin: 5px 0; color: #f8fafc; font-size: 0.95rem;">${r.pregunta}</p>
+                ${r.codigo ? `<div class="code-block" style="font-size: 0.85rem; padding: 10px; margin: 8px 0;">${escapeHTML(r.codigo)}</div>` : ''}
+                <div style="font-size: 0.9rem; margin-top: 12px; background: #1e293b; padding: 12px; border-radius: 8px; border: 1px solid #334155;">
+                    <div><span style="color: #94a3b8;">Tu respuesta:</span> <code style="color: ${r.esCorrecta ? '#22c55e' : '#ef4444'}; font-weight: bold;">${escapeHTML(r.usuario)}</code></div>
+                    ${!r.esCorrecta ? `<div style="margin-top: 6px;"><span style="color: #94a3b8;">Respuesta correcta:</span> <code style="color: #22c55e; font-weight: bold;">${escapeHTML(r.correcta)}</code></div>` : ''}
+                </div>
+            </div>
+        `;
+
+        detallesTexto += `----------------------------------------\n`;
+        detallesTexto += `Pregunta ${idx + 1}: ${r.pregunta}\n`;
+        if (r.codigo) {
+            detallesTexto += `Código:\n${r.codigo}\n`;
+        }
+        detallesTexto += `Resultado: ${r.esCorrecta ? 'CORRECTO [OK]' : 'INCORRECTO [X]'}\n`;
+        detallesTexto += `Respuesta Alumno: ${r.usuario}\n`;
+        detallesTexto += `Respuesta Correcta: ${r.correcta}\n\n`;
+    });
+
+    reviewHtml += '</div>';
+    document.getElementById("review-container").innerHTML = reviewHtml;
+
+    const baseParams = {
+        nombre_alumno: estudiante.nombre,
+        email_alumno: estudiante.email,
+        porcentaje: porcentaje,
+        puntos: puntos,
+        total: preguntas.length,
+        estado: estado,
+        fecha: new Date().toLocaleString("es-MX"),
+        detalles_examen: detallesTexto
+    };
+
+    const envioProfesor = emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, {
+        ...baseParams,
+        to_email: CORREO_PROFESOR
+    });
+
+    const envioAlumno = emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, {
+        ...baseParams,
+        to_email: estudiante.email
+    });
+
+    Promise.all([envioProfesor, envioAlumno])
+        .then(() => {
+            document.getElementById("status-email").innerText = "✅ Copia de resultados enviada a ambos correos (" + CORREO_PROFESOR + " y " + estudiante.email + ")";
+            document.getElementById("status-email").style.color = "#22c55e";
+        })
+        .catch((err) => {
+            document.getElementById("status-email").innerText = "⚠️ Ocurrió un inconveniente al enviar alguno de los correos. Verifique la consola.";
+            document.getElementById("status-email").style.color = "#ef4444";
+            console.error(err);
+        });
+}
+
+function escapeHTML(str) {
+    return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+</script>
+</body>
+</html>
